@@ -23,17 +23,11 @@
 
 ## 本项目部署步骤
 
-详细、可复制的目录、环境变量、Docker、扫码、mapping、启用监听、诊断、回滚与安全说明见 **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**。请先读完整文档；不要把下面的示例占位符直接用于生产。
+**从零操作请直接打开 [逐步部署教程](docs/DEPLOYMENT.md)**：每一步都有命令、预期结果和错误处理，按“MA 手动出声 → 指定分支构建 → 独立目录/令牌 → Docker → 本地 HTTPS 扫码 → 停机单台映射 → 只读检查 → 最后开启监听”的顺序执行。
 
-```sh
-cd miot-service
-npm ci --ignore-scripts --no-audit --no-fund
-npm run check
-npm run build
-npm test
-```
+教程对应分支 **`docs/step-by-step-deploy-20261129`**，不要默认克隆 main；克隆命令见教程第 2 节。固定路径为 `/opt/fnmusic-miot-ma`（源码）和 `/srv/fnmusic-miot-ma`（全新私密数据），不会复用旧飞牛数据。
 
-核心入口是 `miot-service/host/ma.mjs`，运行时设置 `MUSIC_BACKEND=ma`。首次启动保持监听和语音控制关闭，完成 MA 认证、单台 mapping 和只读状态检查后再启用。不要改旧飞牛/MIOT 数据卷；本教程不要求、不执行任何部署代码或现网设备变更。
+`ma-admin.mjs` 是需要单独启动的临时登录辅助进程，不是主服务自动启动的网页。教程给出证书、Basic 登录、普通 SSH 转发及关闭方法；设备管理不使用不存在的 HTTP API，而使用 `docs/helpers` 下的停机维护脚本。首次默认关闭监听和语音；真实单台 mapping 和只读检查完成后才启用。本文档更新未操作现网设备；也不声称全新 Docker 真机部署已实测。
 
 ## 可以尝试的语音
 

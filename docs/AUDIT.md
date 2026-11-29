@@ -1,6 +1,18 @@
 # 本地发布候选审计
 
-## 本轮文档更新（2026-11-29）
+## 逐步部署教程修订（2026-11-29）
+
+- 基于干净 `docs/simple-setup-20261129` / `f37c8ef` 新建 `docs/step-by-step-deploy-20261129`，不修改 main、不合并、不变更核心运行代码或现网。
+- 深读独立 host/admin、storage、config、auth、account、MA transport/backend 与监听状态实现；确认 admin 需独立启动，旧设备管理/config API 不可用，扫码本身不会保证填充设备列表。
+- 重写 DEPLOYMENT 为逐步命令/结果/排错教程；固定指定分支克隆、统一源码/数据路径、UID1000 bind 权限、默认关闭监听、临时占位启动、安全生成独立主机 token、MA 普通用户 JWT、证书与普通 SSH 本地转发、单 managed 映射及卸载回滚。
+- 仅新增 docs/helpers：setup.mjs（初始化、脱敏账号列表、只读 MA players/all、停机映射/开关）；refresh-devices.ts（停机复用原认证与设备列表实现、备份并关闭所有 managed）；setup.test.mjs（合成存储和本机 mock WebSocket）。本地编译产物不发布。
+- 本轮实际验证 Node v22.23.2：标准 npm ci 在 Minis 工作区受 symlink EPERM 限制；验证环境改用 `npm ci --no-bin-links --ignore-scripts --no-audit --no-fund` 成功。`npm run check`、`npm run build`、`npm test` 通过，原有 56/56 测试通过；新增工具模拟测试 2/2 通过。设备刷新脚本完整 bundle/语法检查通过，无账号合成存储路径安全拒绝、未访问小米。
+- 教程 Linux 的 esbuild CLI 命令在本地等价使用 `node node_modules/esbuild/bin/esbuild`（仅因 no-bin-links）；helper 依赖完整打包，避免 docs 目录模块解析失败。
+- 发布范围脱敏扫描：JWT、私钥块、GitHub token、Minis 个人工作路径签名均无命中（只输出摘要，不输出匹配内容）；MANIFEST.sha256 按已跟踪发布文件重新生成、排除清单自身，逐项 SHA-256 校验通过。真实运行目录/凭据未放入仓库。
+- 未安装/运行 Docker，未重新扫码、连接真实 MA/小米、操控音箱或变更现网；不声称全新 Docker/真机端到端已实测。
+- 仍需部署者解决的外部缺口：MiAir 参考链接此前 404，不虚构机型安装；小米风控/短信并非辅助页完整功能；MA 用户菜单和 players/all 须与实际版本兼容；设备仍须停机维护、人工确认小米设备与 MA player 对应关系。
+
+## 上一轮文档更新（2026-11-29）
 
 - 新建分支：`docs/simple-setup-20261129`；仅修改教程文档，未修改部署代码、现网配置、设备或认证数据。
 - `README.md` 改为短版；完整原教程移至 `docs/DEPLOYMENT.md`，并由 README 链接。
