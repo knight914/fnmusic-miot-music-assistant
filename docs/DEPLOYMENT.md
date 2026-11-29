@@ -1,6 +1,6 @@
 # 从零部署：小爱语音 → Music Assistant（单台设备）
 
-本教程针对分支 **`docs/step-by-step-deploy-20261129`**，使用 Linux Docker host 网络。所有服务只绑定宿主机回环地址，不需要音箱 SSH，不使用 Minis 隧道。项目非官方、不提供音源，也不解除会员、试听、版权或地区限制。
+本教程与仓库默认 **main** 一起维护，直接克隆即可，无需切换文档分支；使用独立桥接容器和 Linux Docker host 网络。所有服务只绑定宿主机回环地址，不需要音箱 SSH，不使用 Minis 隧道。项目非官方、不提供音源，也不解除会员、试听、版权或地区限制。
 
 按顺序做；某步没有达到“应看到”的结果，就先停在该步。下面的维护命令在 **Docker 宿主机**执行；只有标明“管理电脑”的 SSH 命令例外。需要管理员权限：先 `sudo -i` 进入 root Bash，后续在同一个终端执行。不要在共享主机/录屏终端输入凭据。
 
@@ -21,7 +21,7 @@
 ```bash
 sudo -i
 apt-get update
-apt-get install -y git curl openssl ca-certificates
+apt-get install -y git curl openssl ca-certificates iproute2
 # Node.js 22 和 Docker 请按各自官方文档安装，勿盲跑来历不明的安装脚本。
 node --version
 npm --version
@@ -38,14 +38,14 @@ ss -ltn '( sport = :8776 or sport = :19778 )'
 - 时间应正确，启用主机 NTP；云对话按毫秒时间戳去重，错误时钟会丢掉新消息。
 - 宿主机需要访问 GitHub/npm、镜像仓库、小米登录/对话服务和 MA；音箱也需能访问 MA 实际音频输出地址。
 
-## 2. 克隆指定分支并安装构建
+## 2. 克隆默认仓库并安装构建
 
-不要直接克隆默认 main 后接着做：main 可能还没有这份教程或辅助脚本。
+默认 main 已包含完整教程与 `docs/helpers`；不需要切换分支。
 
 ```bash
 install -d /opt
 cd /opt
-git clone -b docs/step-by-step-deploy-20261129 --single-branch \
+git clone \
   https://github.com/knight914/fnmusic-miot-music-assistant.git fnmusic-miot-ma
 cd /opt/fnmusic-miot-ma
 git branch --show-current
@@ -55,12 +55,13 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm run check
 npm run build
 npm test
+node --test ../docs/helpers/setup.test.mjs
 cd /opt/fnmusic-miot-ma
 ```
 
-**应看到：** 分支名正确；构建产生 `miot-service/bundle/main.js`；测试全部通过。保存自己的 commit 号供回滚。npm 失败先查 Node 版本、网络和锁文件，不删除锁文件“修复”；不要用空 JSON 替代 `src/data` 字典。资源来源见 `miot-service/upstream-data-provenance.json`。
+**应看到：** 默认分支为 `main`；构建产生 `miot-service/bundle/main.js`；测试全部通过。保存自己的 commit 号供回滚。npm 失败先查 Node 版本、网络和锁文件，不删除锁文件“修复”；不要用空 JSON 替代 `src/data` 字典。资源来源见 `miot-service/upstream-data-provenance.json`。
 
-若 `/opt/fnmusic-miot-ma` 已存在：不要覆盖。在原目录先 `git status --short` 确认无个人改动，再执行 `git fetch origin docs/step-by-step-deploy-20261129`、`git switch --track origin/docs/step-by-step-deploy-20261129`（已有该本地分支则 `git switch docs/step-by-step-deploy-20261129`），并重新构建。已有其他服务请使用另一个全新部署目录，不共用认证数据。
+若 `/opt/fnmusic-miot-ma` 已存在：不要覆盖。先用 `git remote -v` 确认是本仓库，`git status --short` 确认无个人改动，`git branch --show-current` 确认当前为 `main`，再执行 `git fetch origin`、`git merge --ff-only origin/main`，并重新构建。非 main、存在改动或不能快进时先停下，不 reset、不丢弃变更；本教程不要求旧工作副本切分支，可改用另一全新源码目录并同步调整后续源码路径。已有其他服务请使用另一个全新部署目录，不共用认证数据。
 
 构建镜像：
 

@@ -1,5 +1,13 @@
 # 本地发布候选审计
 
+## 默认首页整合（2026-11-29）
+
+- 已核实祖先链：main `4a6c06b` → simple `f37c8ef` → step `90749bf`。本次从 step 新建 `docs/default-deployment-integration-20261129`，通过单个 PR 正常合并到 main；不直接 push main、不 force push、不改默认分支名称。合并状态与最终 SHA 以 GitHub PR 记录为准。
+- README 和完整教程使用默认仓库克隆与相对链接，不再要求部署者切文档分支。保留全部源码、许可证与上游署名；新增 helpers 随完整增量一起交付。旧审计中的分支名仅为历史记录，不是部署要求。
+- 统一 `/opt/fnmusic-miot-ma` 源码与 `/srv/fnmusic-miot-ma` 私密数据路径；补充 iproute2（ss 命令）和 helper 测试命令；既有目录只允许确认 main 后安全快进，不覆盖个人修改。
+- Node v22.23.2：本机标准 npm ci 因工作区符号链接 EPERM 失败；使用 `--no-bin-links` 安装成功，check/build 通过，原有测试 56/56、helper 模拟测试 2/2 通过，refresh-devices 完整 bundle 与语法检查通过。
+- 发布文件秘密模式扫描仅输出计数；MANIFEST 按全部跟踪文件重建并逐项校验，排除清单自身。未调用真实 MA、小米、音箱或现网服务；未进行 fresh Linux Docker 镜像/真机端到端验收，不作相反承诺。MiAir 型号兼容与历史 404 参考链接仍是外部限制。
+
 ## 逐步部署教程修订（2026-11-29）
 
 - 基于干净 `docs/simple-setup-20261129` / `f37c8ef` 新建 `docs/step-by-step-deploy-20261129`，不修改 main、不合并、不变更核心运行代码或现网。
