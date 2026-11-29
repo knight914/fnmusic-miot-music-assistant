@@ -1,47 +1,36 @@
 # 本地发布候选审计
 
-## 状态
+## 默认首页整合（2026-11-29）
 
-- 原项目分支：feat/ma-isolated-20261129。
-- 原项目 HEAD：ab4bdd9ad097e022ef130103c991495fdcfb0bb1；MA 工作修改尚未 commit，所以此 SHA 不是 MA 完整源码 SHA。
-- 导出路径：/var/minis/workspace/fnmusic-ma-publish。
-- 本轮未 commit、未新建 Git 仓库、未创建远端仓库、未 push；未调用设备、播放、认证或部署命令。原工作区和运行数据未修改。
-- 用户已选择新建公开仓库并授权干净新历史初始化；实际创建/push 留给主会话。建议名称 fnmusic-miot-music-assistant。
+- 已核实祖先链：main `4a6c06b` → simple `f37c8ef` → step `90749bf`。本次从 step 新建 `docs/default-deployment-integration-20261129`，通过单个 PR 正常合并到 main；不直接 push main、不 force push、不改默认分支名称。合并状态与最终 SHA 以 GitHub PR 记录为准。
+- README 和完整教程使用默认仓库克隆与相对链接，不再要求部署者切文档分支。保留全部源码、许可证与上游署名；新增 helpers 随完整增量一起交付。旧审计中的分支名仅为历史记录，不是部署要求。
+- 统一 `/opt/fnmusic-miot-ma` 源码与 `/srv/fnmusic-miot-ma` 私密数据路径；补充 iproute2（ss 命令）和 helper 测试命令；既有目录只允许确认 main 后安全快进，不覆盖个人修改。
+- Node v22.23.2：本机标准 npm ci 因工作区符号链接 EPERM 失败；使用 `--no-bin-links` 安装成功，check/build 通过，原有测试 56/56、helper 模拟测试 2/2 通过，refresh-devices 完整 bundle 与语法检查通过。
+- 发布文件秘密模式扫描仅输出计数；MANIFEST 按全部跟踪文件重建并逐项校验，排除清单自身。未调用真实 MA、小米、音箱或现网服务；未进行 fresh Linux Docker 镜像/真机端到端验收，不作相反承诺。MiAir 型号兼容与历史 404 参考链接仍是外部限制。
 
-## 白名单导出与隐私
+## 逐步部署教程修订（2026-11-29）
 
-仅导出受选源码、npm 锁文件、测试、许可证及经 SHA 验证的构建字典；不复制旧 Git 历史。原项目中的认证/容器验证报告、隧道脚本、inspect、备份、日志、音频、用户媒体和数据卷不进入导出。旧前端（包括字体）、飞牛适配器和未使用宿主入口不分发。
+- 基于干净 `docs/simple-setup-20261129` / `f37c8ef` 新建 `docs/step-by-step-deploy-20261129`，不修改 main、不合并、不变更核心运行代码或现网。
+- 深读独立 host/admin、storage、config、auth、account、MA transport/backend 与监听状态实现；确认 admin 需独立启动，旧设备管理/config API 不可用，扫码本身不会保证填充设备列表。
+- 重写 DEPLOYMENT 为逐步命令/结果/排错教程；固定指定分支克隆、统一源码/数据路径、UID1000 bind 权限、默认关闭监听、临时占位启动、安全生成独立主机 token、MA 普通用户 JWT、证书与普通 SSH 本地转发、单 managed 映射及卸载回滚。
+- 仅新增 docs/helpers：setup.mjs（初始化、脱敏账号列表、只读 MA players/all、停机映射/开关）；refresh-devices.ts（停机复用原认证与设备列表实现、备份并关闭所有 managed）；setup.test.mjs（合成存储和本机 mock WebSocket）。本地编译产物不发布。
+- 本轮实际验证 Node v22.23.2：标准 npm ci 在 Minis 工作区受 symlink EPERM 限制；验证环境改用 `npm ci --no-bin-links --ignore-scripts --no-audit --no-fund` 成功。`npm run check`、`npm run build`、`npm test` 通过，原有 56/56 测试通过；新增工具模拟测试 2/2 通过。设备刷新脚本完整 bundle/语法检查通过，无账号合成存储路径安全拒绝、未访问小米。
+- 教程 Linux 的 esbuild CLI 命令在本地等价使用 `node node_modules/esbuild/bin/esbuild`（仅因 no-bin-links）；helper 依赖完整打包，避免 docs 目录模块解析失败。
+- 发布范围脱敏扫描：JWT、私钥块、GitHub token、Minis 个人工作路径签名均无命中（只输出摘要，不输出匹配内容）；MANIFEST.sha256 按已跟踪发布文件重新生成、排除清单自身，逐项 SHA-256 校验通过。真实运行目录/凭据未放入仓库。
+- 未安装/运行 Docker，未重新扫码、连接真实 MA/小米、操控音箱或变更现网；不声称全新 Docker/真机端到端已实测。
+- 仍需部署者解决的外部缺口：MiAir 参考链接此前 404，不虚构机型安装；小米风控/短信并非辅助页完整功能；MA 用户菜单和 players/all 须与实际版本兼容；设备仍须停机维护、人工确认小米设备与 MA player 对应关系。
 
-发现并已在导出副本修正：host/ma-admin.mjs 的具体 MA 私网地址改为 MA_WS_URL；实测 MA 候选响应含个人 provider instance/曲库 ID/图片 proxy 信息，已整体替换为合成夹具并同步测试断言；对话 fixture 改为合成内容与固定合成时间戳。原件不删除。
+## 上一轮文档更新（2026-11-29）
 
-最终源码文本扫描检查私网实址、JWT、私钥、GitHub token、个人 home 路径、硬编码凭据及不应发布路径：未发现未豁免项。测试白名单仅 tests/ma-host.test.mjs 第 12、13 行的显式 offline/fake 认证值；它们不是可用凭据。扫描只输出文件/行号/类别，不输出命中片段。
+- 新建分支：`docs/simple-setup-20261129`；仅修改教程文档，未修改部署代码、现网配置、设备或认证数据。
+- `README.md` 改为短版；完整原教程移至 `docs/DEPLOYMENT.md`，并由 README 链接。
+- README 明确区分：MA 官方安装、可选第三方国内音源插件、MiAir 仅特定场景需要、宿主 Node 22/Docker 与 MiAir 机型要求；保留 MA 普通用户 JWT（非 HA system token）、单设备 mapping、私网与安全认证说明。
+- 链接核验：MA 官方安装页 HTTP 200；国内插件 GitHub release 3.5.0 HTTP 200；Gitee 仓库 HTTP 200；`mrdeer1997/miair-next` 当前 HTTP 404，因此未据此声称硬件型号或 SSH 必须，明确以该项目恢复可访问后的文档为准。
+- 脱敏扫描仅输出摘要：未发现 JWT、私钥、GitHub token、个人路径或真实私网凭据；未输出任何命中片段。
 
-URL 分类复核：GitHub/官方原始资源、npm registry、Apache、国务院日历来源、小米官方认证 API、上游默认 AI 接口，以及 localhost/回环/变量/示例占位。未发现个人域名。192.168.x.x 是不可用示例，不是真实地址。源码中的账号/设备字段名、合成 a/d/p/fake ID 和原作者合法署名保留；不把正常接口字段误当泄漏删除。
+## 原有审计
 
-不包含 .git、node_modules、bundle、dist、.env、证书私钥、storage.json 或构建二进制。发布树中 src/data 是上游字典资源，已特别从 runtime data ignore 中豁免。
-
-## 真实执行结果
-
-Node v22.23.2；使用本机已有依赖临时复制到导出副本离线验证，随后已移除。
-
-- npm run check：成功。
-- npm run build：成功，约 1.5 MB bundle（验证后移除，不发布）。
-- npm test：56 tests，56 pass，0 fail；duration 5755.002 ms。
-- 测试含 mock MA RPC/传输、本机宿主启动与鉴权/隔离路由、候选选择、自然语言、严格上一首、接管、历史基线与取消。网络防护测试阻止子进程意外访问外网。
-- 原项目 git diff --check：成功；diff/status 已检查，原有 5 个修改文件及 MA 未跟踪文件保持原状。
-- 本机无 docker 命令，未执行 Docker 镜像构建或容器验证。Dockerfile 和示例仅静态核对；不得宣称镜像已实构建。
-- 用户此前确认现网部署成功。本轮没有重做真机验收；离线合成测试不能证明所有 MA 版本/播放器/音乐源端到端兼容。
-
-## 教程自洽检查
-
-示例与当前代码一致：ma.mjs 入口、独立目录、私网 IPv4 MA WS 地址、非空令牌、单台三个 mapping；默认关闭监听；不支持旧 config API，采用停止新容器后修改新存储配置；token file 必须可读，初始为空文件或不含 token 会使启动失败。HTTPS 辅助页单独启动且仅本机，主容器默认只读挂载令牌目录；若用辅助页保存令牌，辅助进程需在独立受控环境拥有该目录写权限。首次创建目录须给容器 UID 1000 正确所有权，父目录也须允许遍历。
-
-## 许可证
-
-保留 fnmusic-miot MIT 原署名。GitHub raw 地址首次 TLS 失败后，已用官方 GitHub Contents API 获取固定版本上游 LICENSE，确认 Apache-2.0，完整保存为 LICENSE.upstream。Git tree 复核未发现根 NOTICE。NOTICE.md 标明来源和修改，不误称全项目仅 MIT；ws MIT 单独保留。公开分发镜像/二进制时仍须收集打包 npm 依赖许可证。
-
-## 后续发布边界
-
-仅以本导出建立干净新历史，禁止从原 .git 复制对象、合并旧历史或推送旧 tags。首次公开推送前核实目标 owner/可见性/默认分支，再核对清单哈希。首次 push 为默认分支的用户例外授权已记录，但本任务未执行。实际远端地址与提交 SHA 应由后续发布步骤生成，不能把原基线 SHA 当成公开提交。
-
-校验文件为 MANIFEST.sha256（每个发布文件 SHA-256，不包含自身）；外部源码压缩包为 fnmusic-ma-publish.tar.gz，SHA-256 见相邻 .sha256 文件。无新 commit，因此“最终 Git SHA”不存在，使用清单和压缩包哈希标识本候选。
+- 原项目分支：feat/ma-isolated-20261129；原项目 HEAD：ab4bdd9ad097e022ef130103c991495fdcfb0bb1。
+- 本地离线检查此前为 npm run check/build/npm test：56 tests 全部通过；本轮未改代码，未重新构建 Docker。
+- 未调用设备、播放、认证或部署命令；本轮仅修改 README、docs/DEPLOYMENT.md、MANIFEST.sha256、本文档。
+- 许可证与上游归属按 NOTICE.md、LICENSE.upstream 保留。
