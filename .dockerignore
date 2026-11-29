@@ -1,0 +1,9 @@
+**/node_modules
+.git
+**/.env*
+**/*.log
+**/data/storage.json
+**/*backup*
+**/*inspect*
+**/*.pem
+**/*.key

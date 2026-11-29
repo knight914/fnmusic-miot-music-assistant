@@ -1,0 +1,18 @@
+node_modules/
+**/bundle/
+**/dist/
+/data/
+/runtime-data/
+**/.env
+**/.env.*
+*.log
+*.pem
+*.key
+*token*
+*cookie*
+*inspect*
+*backup*
+*.tar.gz
+# src/data is verified upstream build input, NOT runtime user data.
+!miot-service/src/data/
+!miot-service/src/data/**

@@ -1,0 +1,19 @@
+{
+  "tracks": [
+    {
+      "name": "合成的旋律",
+      "uri": "test-provider://track/synthetic-1",
+      "artists": [
+        {
+          "name": "合成歌手"
+        }
+      ],
+      "available": true,
+      "provider_mappings": [
+        {
+          "available": true
+        }
+      ]
+    }
+  ]
+}
