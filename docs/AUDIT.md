@@ -1,5 +1,14 @@
 # 本地发布候选审计
 
+## 通用 AI 部署与接管策略（2026-11-30）
+
+- 远端已核实为 `knight914/xiaomi-speaker-musicassistant-tutorial`，默认 main；安全保留工作区后基于 origin/main 新建 `feat/portable-ai-deploy-20261130`。按最新同仓库整合授权，经单个 PR 正常合并，不直接 push main、不 force；最终状态和 SHA 以 PR 记录为准。
+- 移除后端私人 player ID 判断。runtime/backend/helper/Docker 一致采用 `MA_TAKEOVER_MODE=none|stop_idle_play`，默认 none、未知值拒绝；显式模式只对 target 独立设备生效，原分组/同步/共享队列拒绝、队列变化/过期/idle 验证和不重试 stop 行为保留。
+- 新增 AGENTS.md、只读 scripts/preflight.sh 及隔离测试；统一新仓库 clone/首页入口，明确真人 MA 手动出声与扫码、非无人值守、不可擅改 MA/MiAir/HA、secret 不读不输出、失效链接不是安装源和支持矩阵。
+- 实际环境 Node v22.23.2 / npm 10.9.1：npm run check、npm run build 通过，核心测试 66/66 通过；helper/preflight 5/5 通过；sh -n 和 git diff --check 通过。不同合成 player 的两种模式、默认 none 无额外 stop、分组/同步/共享队列拒绝、超时/取消/队列变化/未 idle 均有 fixture。
+- preflight 本机实际运行正确报告 Docker 缺失；未安装 Docker、未做 fresh Docker 镜像或真实扫码/真机播放验收，不以模拟测试替代。只使用临时合成存储和 loopback 假服务器；未连接生产 MA/HA、小米或控制音箱，未改现网。
+- 发布文件秘密模式审计仅输出计数，不输出匹配内容；检查 JWT、私钥、GitHub token、历史私人 player 标识及个人工作路径，MANIFEST 按发布跟踪文件更新并逐项校验（排除清单自身）。历史提交不因本轮修改而被重写；如历史凭据泄露需由所有者撤销，不承诺清除历史。
+
 ## 默认首页整合（2026-11-29）
 
 - 已核实祖先链：main `4a6c06b` → simple `f37c8ef` → step `90749bf`。本次从 step 新建 `docs/default-deployment-integration-20261129`，通过单个 PR 正常合并到 main；不直接 push main、不 force push、不改默认分支名称。合并状态与最终 SHA 以 GitHub PR 记录为准。

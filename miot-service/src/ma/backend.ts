@@ -4,7 +4,8 @@ export type Target = { accountId: string; deviceId: string; playerId: string };
 export type Context = { current: () => boolean };
 export class MABackend {
   private tails = new Map<string, Promise<unknown>>();
-  constructor(private rpc: Transport, private target: Target) {
+  constructor(private rpc: Transport, private target: Target, private takeoverMode: 'none' | 'stop_idle_play' = 'none') {
+    if (takeoverMode !== 'none' && takeoverMode !== 'stop_idle_play') throw Error('invalid_ma_takeover_mode');
     if (!target.accountId || !target.deviceId || !target.playerId) throw Error('ma_mapping_required');
   }
   private check(account: string, device: string, ctx: Context) {
@@ -52,9 +53,9 @@ export class MABackend {
       let command: string, args: Record<string, unknown> = {queue_id: q.queue_id};
       if (action === 'play') {
         if (!uri || !/^[a-zA-Z0-9_+.-]+:\/\//.test(uri)) throw Error('invalid_ma_uri');
-        // OH2P1 only: MA AirPlay warm replace retains the receiver connection.
-        // An explicit queue stop awaits protocol teardown and preserves queue items.
-        if (this.target.playerId === 'up95795c6b') {
+        // Explicit opt-in for receivers needing connection teardown before replace.
+        // Only the mapped standalone player is eligible; preserve all queue guards.
+        if (this.takeoverMode === 'stop_idle_play') {
           if (q.queue_id !== this.target.playerId) throw Error('ma_takeover_shared_queue');
           const player = await this.rpc.request('players/get', {player_id: this.target.playerId});
           this.check(account, device, ctx);
