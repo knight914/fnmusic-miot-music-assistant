@@ -1,5 +1,7 @@
 # 从零部署：小爱语音 → Music Assistant（单台设备）
 
+AI 开始前先读 [AGENTS.md](../AGENTS.md)。这不是无人值守部署：MA 手动出声确认、普通用户令牌与真实小米扫码必须由用户参与。
+
 本教程与仓库默认 **main** 一起维护，直接克隆即可，无需切换文档分支；使用独立桥接容器和 Linux Docker host 网络。所有服务只绑定宿主机回环地址，不需要音箱 SSH，不使用 Minis 隧道。项目非官方、不提供音源，也不解除会员、试听、版权或地区限制。
 
 按顺序做；某步没有达到“应看到”的结果，就先停在该步。下面的维护命令在 **Docker 宿主机**执行；只有标明“管理电脑”的 SSH 命令例外。需要管理员权限：先 `sudo -i` 进入 root Bash，后续在同一个终端执行。不要在共享主机/录屏终端输入凭据。
@@ -46,16 +48,18 @@ ss -ltn '( sport = :8776 or sport = :19778 )'
 install -d /opt
 cd /opt
 git clone \
-  https://github.com/knight914/fnmusic-miot-music-assistant.git fnmusic-miot-ma
+  https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial.git fnmusic-miot-ma
 cd /opt/fnmusic-miot-ma
 git branch --show-current
 git rev-parse HEAD
+sh scripts/preflight.sh
+# 先检查 FAIL/WARN；解决冲突并人工核对目录后，才继续下列命令。
 cd miot-service
 npm ci --ignore-scripts --no-audit --no-fund
 npm run check
 npm run build
 npm test
-node --test ../docs/helpers/setup.test.mjs
+node --test ../docs/helpers/setup.test.mjs ../scripts/preflight.test.mjs
 cd /opt/fnmusic-miot-ma
 ```
 
@@ -372,3 +376,27 @@ docker image rm fnmusic-miot-ma:local
 本文依据实际 `host/ma.mjs`、`host/ma-admin.mjs`、storage/config/account/auth 和 MA transport 实现编写；新增工具仅位于 `docs/helpers`，不改核心运行代码。脚本有停机确认/结构校验，但不是容器锁，操作者须确保服务真正停止。发布副本的离线检查与模拟测试见 [AUDIT.md](AUDIT.md)，**不等同于全新 Docker/小米扫码/真机播放端到端实测**。
 
 来源、MIT 与上游 Apache-2.0 等授权见 [NOTICE.md](../NOTICE.md)、[LICENSE](../LICENSE)、[LICENSE.upstream](../LICENSE.upstream)。字典的 6 个上游资源及 SHA-256 见 provenance 文件，不是账号运行数据。不要误称整个衍生项目“仅 MIT”。
+
+
+## 通用部署预检与接管模式
+
+克隆后、任何安装/初始化/容器操作之前，在目标宿主机运行：
+
+```sh
+sh scripts/preflight.sh
+```
+
+预检检查 Linux、Docker Linux daemon、Node.js 22/npm/git/openssl、默认容器名、目录和 8776/19778 端口冲突。不读环境/令牌文件、不调用 MA/HA、不安装或控制服务。目录存在需人工确认，不可清空；端口检测仅代表当时可绑定。非零返回必须先解决；零返回也不代表认证、音箱出声或部署完成。
+
+### MA_TAKEOVER_MODE
+
+| 值 | 行为 |
+| --- | --- |
+| `none`（默认） | play 直接请求 MA replace，不额外 stop，兼容普通 MA 播放器 |
+| `stop_idle_play`（显式启用） | 先验证 target 是独立队列/单独播放器，再 stop，确认 idle 且队列未变化后 replace |
+
+MiAir 如需先释放旧连接再接管，可选 `stop_idle_play`，**仅将 mapping 指向要控制的单独设备**；不做自动 MiAir 检测、不依据私人 player ID 判断。同步播放器、多成员分组、共享队列仍拒绝；stop 超时结果未知，不自动重试或补偿；未 idle/队列变化/请求过期则中止播放，不 clear。
+
+helper 初始化和 Docker 默认均为 `none`。需要启用时，在主服务已停止且已确认单台 mapping 的情况下，由用户在本机编辑 `/srv/fnmusic-miot-ma/ma.env`，将唯一的 `MA_TAKEOVER_MODE=none` 改为 `MA_TAKEOVER_MODE=stop_idle_play`，不要输出整个环境文件；随后按第 4 步 rm + run 重建桥接容器，不能只 restart。不要改 MA/MiAir 配置，不重启音箱，不对组设备试播。回退同样停服务、改回 `none`、重建并重新核对。未知模式启动即拒绝。
+
+回归测试入口：`node --test docs/helpers/setup.test.mjs scripts/preflight.test.mjs`；核心测试在 `miot-service` 执行 `npm test`。这些测试使用合成状态/隔离本机服务，不构成 fresh Docker 或真实认证/播放证明。支持范围见 [首页支持矩阵](../README.md#接管策略与支持矩阵)。

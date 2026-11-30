@@ -15,7 +15,9 @@ import { MAMusicService } from './music';
 export async function createMARuntime() {
   // Credentials are environment-only: never stored in plugin config or returned by HTTP.
   const target = {accountId: process.env.MA_ACCOUNT_ID || '', deviceId: process.env.MA_DEVICE_ID || '', playerId: process.env.MA_PLAYER_ID || ''};
-  const backend = new MABackend(new MATransport(process.env.MA_WS_URL || '', process.env.MA_TOKEN || ''), target);
+  const takeoverMode = process.env.MA_TAKEOVER_MODE || 'none';
+  if (takeoverMode !== 'none' && takeoverMode !== 'stop_idle_play') throw Error('invalid_ma_takeover_mode');
+  const backend = new MABackend(new MATransport(process.env.MA_WS_URL || '', process.env.MA_TOKEN || ''), target, takeoverMode);
   const config = new ConfigManager();
   const accounts = new AccountManager(config); await accounts.init();
   const auth = new AuthService(config, accounts);

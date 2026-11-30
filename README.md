@@ -1,4 +1,4 @@
-# fnmusic-miot Music Assistant 适配（非官方）
+# 小米音箱 × Music Assistant 部署教程（非官方）
 
 把小爱音箱的新对话请求转交给 Music Assistant（MA）搜索和播放。本项目不是 MA、小米、MiAir 或任何音源插件的官方项目，也不提供音乐资源、会员或版权绕过。
 
@@ -14,12 +14,18 @@
 
 ## 前期准备（先看这部分）
 
-1. **安装并验证 MA**：按 [MA 官方安装文档](https://www.music-assistant.io/installation/) 部署。先在 MA 界面确认目标播放器能播放，再接本项目。
+1. **安装并验证 MA**：按 [MA 官方安装文档](https://www.music-assistant.io/installation/) 部署。先在 MA 界面手动向目标单独播放器播放，并由真人确认音箱实际出声，再接本项目。队列有进度不算通过。
 2. **播放器/音源**：使用 MA 已配置的播放器与音源。国内音源插件仅在你确有需要时按其 3.5.0/原项目兼容说明安装；不要把插件当作 MA 安装步骤或本项目依赖，也不要把第三方宣传语当作兼容性保证。
-3. **MiAir（仅特定场景需要）**：只有在目标小爱设备没有可用的 MA 原生输出/播放器接入时，才考虑按 [MiAir Next 项目](https://github.com/mrdeer1997/miair-next) 文档准备 MiAir。MiAir 的支持机型、硬件要求、是否需要 SSH 只能以该项目当前文档为准；本项目不声称所有“小爱”都支持，不要求越狱。小爱音箱 SSH 不是本项目必需，前期 SSH 仅用于排障。
+3. **MiAir（仅特定场景需要）**：只有在目标小爱设备没有可用的 MA 原生输出/播放器接入时，才考虑可核实来源、适配对应型号的 MiAir 实现。上述历史参考链接不可用，不是可执行安装入口；未找到可用文档前停在这里。MiAir 的支持机型、硬件要求、是否需要 SSH 只能以该项目当前文档为准；本项目不声称所有“小爱”都支持，不要求越狱。小爱音箱 SSH 不是本项目必需，前期 SSH 仅用于排障。
 4. **宿主机**：Linux Docker 示例需要 Node.js 22、npm、Git、Docker，以及能访问 MA WebSocket 和小米服务的网络。这里的宿主机要求与 MiAir 支持机型是两回事：不要用其中一方的要求替代另一方。
 5. **认证**：从 **MA 自己的用户菜单**创建专用长期用户 JWT。它是 MA 普通用户令牌，不是 Home Assistant system token、HA 长期令牌或集成内部令牌。另准备可扫码登录目标音箱的小米账号。
 6. **安全与网络**：服务只放在可信私网/本机，令牌和环境文件权限设为 600，不公网暴露。v1 只支持一台显式 mapping：`MA_ACCOUNT_ID`、`MA_DEVICE_ID`、`MA_PLAYER_ID` 三者分别来自本项目小米账号、设备和 MA 播放器，不能凭名称猜测。
+
+## AI 部署入口
+
+把本仓库地址交给其他 AI 时，先要求读取 [AGENTS.md](AGENTS.md)，然后在目标 Linux 宿主机运行 `sh scripts/preflight.sh`（只读检查，不安装、不控制 MA/HA、不读取 secret）。部署需要真人确认 MA 手动出声、提供本机认证和真实扫码，**不是无人值守一键完成**。
+
+仓库：[knight914/xiaomi-speaker-musicassistant-tutorial](https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial)。
 
 ## 本项目部署步骤
 
@@ -46,3 +52,16 @@
 - 不支持 AI 聊天、音量/定时、多房间自动编排等旧入口；网络、供应商和 MA API 变化可能影响结果。
 - 不公开二维码、cookie、JWT、设备 ID、原始对话、日志或 `storage.json`。若凭据进入 Git 或日志，应立即吊销并更换；仅删除 README 不会清理 Git 历史。
 - 源码、上游归属和许可证见 [NOTICE.md](NOTICE.md)、`LICENSE` 与 `LICENSE.upstream`。本项目为非官方适配，不能冒称与上述项目有官方合作。
+
+## 接管策略与支持矩阵
+
+`MA_TAKEOVER_MODE=none|stop_idle_play` 默认 `none`，普通播放直接交给 MA，不额外 stop。MiAir 若需要先释放连接，显式用 `stop_idle_play`；只映射目标单独设备，拒绝同步/分组播放器和共享队列，确认 idle 后才 replace；失败不重试 stop、不清队列。配置方法见教程。
+
+| 环境/能力 | 验证状态 |
+| --- | --- |
+| Node.js 22 + npm 构建与隔离 fixture | 本轮实际版本与结果见 AUDIT |
+| 不同 player ID 的 none / stop_idle_play | 合成 fixture 验证，不代表所有协议真机兼容 |
+| Linux Docker Engine + host 网络 | 文档支持的部署目标；本轮未安装 Docker，未做 fresh Docker 验证 |
+| Docker Desktop、Windows、macOS、iOS 容器部署 | 未验证，不宣称支持 |
+| MA / MiAir / 音箱型号 / 第三方音源版本 | 不提供通用已测版本承诺；先由部署者在 MA 手动播放实际出声 |
+| 小米扫码与真机端到端 | 需要真人操作，本轮未重新验证，不能从 fixture 推断成功 |

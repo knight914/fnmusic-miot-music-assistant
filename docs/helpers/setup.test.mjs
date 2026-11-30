@@ -13,6 +13,7 @@ test('synthetic KV: init, reject duplicate/unknown mapping, exact single managed
  assert.equal(call('init',root,'ws://127.0.0.1:9999/ws').status,0);
  assert.notEqual(call('init',root,'ws://127.0.0.1:9999/ws').status,0);
  assert.equal(fs.statSync(root+'/ma.env').mode&0o777,0o600);
+ assert.match(fs.readFileSync(root+'/ma.env','utf8'),/^MA_TAKEOVER_MODE=none$/m);
  fs.writeFileSync(root+'/admin/ma-token','synthetic-only-not-a-real-jwt');
  const file=root+'/data/storage.json';
  fs.writeFileSync(file,JSON.stringify({config:JSON.stringify({custom:'keep'}),accounts:JSON.stringify([{id:'synthetic-account',services:{},devices:[{device_id:'synthetic-a',device_name:'A',managed:true},{device_id:'synthetic-b',managed:true}]}]),unrelated:'keep'}));

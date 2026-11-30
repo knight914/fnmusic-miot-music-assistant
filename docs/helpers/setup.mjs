@@ -17,7 +17,7 @@ if(action==='init') {
  if(fs.existsSync(envPath))throw Error('already_initialized');
  fs.mkdirSync(admin,{recursive:true,mode:0o700});fs.mkdirSync(path.join(root,'data'),{recursive:true,mode:0o700});
  const token=randomBytes(32).toString('hex');fs.writeFileSync(path.join(admin,'host-token'),token,{mode:0o600,flag:'wx'});
- saveEnv({MUSIC_BACKEND:'ma',MIOT_HOST:'127.0.0.1',MIOT_PORT:'8776',MIOT_DATA_DIR:'/data/ma',MIOT_TOKEN:token,MA_WS_URL:url,MA_TOKEN_FILE:'/data/admin/ma-token',MA_TOKEN:'setup-only-not-a-valid-jwt',MA_ACCOUNT_ID:'SETUP_DISABLED',MA_DEVICE_ID:'SETUP_DISABLED',MA_PLAYER_ID:'SETUP_DISABLED'});
+ saveEnv({MUSIC_BACKEND:'ma',MIOT_HOST:'127.0.0.1',MIOT_PORT:'8776',MIOT_DATA_DIR:'/data/ma',MIOT_TOKEN:token,MA_WS_URL:url,MA_TOKEN_FILE:'/data/admin/ma-token',MA_TOKEN:'setup-only-not-a-valid-jwt',MA_ACCOUNT_ID:'SETUP_DISABLED',MA_DEVICE_ID:'SETUP_DISABLED',MA_PLAYER_ID:'SETUP_DISABLED',MA_TAKEOVER_MODE:'none'});
  console.log('Created private environment and independent host token. Listening remains disabled.');
 } else if(action==='api') {
  const route=args[0]; if(!['/ma/info','/ma/status','/auth/status','/conversation/status','/accounts'].includes(route))throw Error('read_only_route_required');
