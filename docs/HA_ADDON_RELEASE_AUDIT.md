@@ -19,6 +19,14 @@
 
 首页给出 my.home-assistant.io 添加仓库入口，DOCS 说明 HAOS/Supervisor 限制、MA 人工确认出声、账号/映射步骤和默认禁用监听。config image/arch/version 对齐公开标签，Supervisor 不需 GHCR 登录。
 
+## 添加仓库链接维护（2026-12-02）
+
+修正根 README、加载项 README 和 DOCS 共三处入口，统一使用官方专用 `/redirect/supervisor_add_addon_repository/`，保留 URL 编码的 `repository_url`。全仓扫描没有其他旧入口或对应图标链接；更新 MANIFEST 中相关文件哈希。
+
+依据官方 [redirect.json（固定 revision）](https://github.com/home-assistant/my.home-assistant.io/blob/0b79fe75afe598cc3d5a26c54cebc380f69303cf/redirect.json)：`supervisor_add_addon_repository` 明确声明必需的 `repository_url: url`，用途是预填添加仓库对话框。`supervisor_addon` 是加载项详情的历史别名，需加载项参数，只有 HTTP 200 不能证明可以添加仓库，因此没有用它替换。
+
+匿名请求本仓库完整新链接返回 HTTP 200，页面标题为 Add repository，描述明确为预填仓库地址；旧入口零命中、`git diff --check` 和完整 SHA256 清单校验通过。仅改文档与审计清单，不改代码、版本、镜像、工作流或现网；未执行 HAOS 添加仓库/安装端到端验证。
+
 ## 不作出的声明
 
 没有 HAOS/Supervisor 真机/VM 端到端验证，没有真实 Ingress HTTP/HTTPS iframe、MA 普通用户版本联机、小米扫码或音箱出声验收。CI 是隔离容器和合成协议测试，不是生产安装成功。0.1.0 明确 experimental。Node 22 Alpine 浮动基础 tag，锁 npm 依赖但不宣称逐字节可复现镜像。后续版本发布前应锁基础 digest 并在独立 HAOS 验收；任何生产安装仍需另行授权。
