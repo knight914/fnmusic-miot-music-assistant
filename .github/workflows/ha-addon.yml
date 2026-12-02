@@ -1,6 +1,7 @@
 name: HA add-on
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
     paths: ['miot-service/**', 'xiaomi_speaker_ma/**', 'scripts/**', '.github/workflows/ha-addon.yml']
   workflow_dispatch:
     inputs:
@@ -65,11 +66,11 @@ jobs:
           IMAGE: ${{ steps.image.outputs.tag }}
         run: python3 scripts/ha-container-smoke.py
       - uses: docker/login-action@v3
-        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        if: (github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'publish-ha-addon') && github.actor == 'knight914')
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Push tested native image
-        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        if: (github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'publish-ha-addon') && github.actor == 'knight914')
         run: docker push '${{ steps.image.outputs.tag }}'
