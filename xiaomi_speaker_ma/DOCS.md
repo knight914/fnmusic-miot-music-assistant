@@ -5,7 +5,7 @@
 ## 安装
 
 1. 先在 MA 界面手动向目标单独播放器播放，由真人确认音箱实际出声。队列进度不算通过。MiAir 仅在目标音箱需要该接入方式时自行按其可信项目文档配置，本加载项不安装它，不保证全部机型。
-2. [将仓库添加到 Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fknight914%2Fxiaomi-speaker-musicassistant-tutorial)，或在设置 → 加载项 → 加载项商店 → 右上角仓库粘贴 `https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial`。
+2. [将仓库添加到 Home Assistant](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fknight914%2Fxiaomi-speaker-musicassistant-tutorial)，或在设置 → 加载项 → 加载项商店 → 右上角仓库粘贴 `https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial`。
 3. 刷新商店，选择 Xiaomi Speaker Music Assistant 0.1.0，安装后手动启动，打开 Web UI。镜像分别为 `ghcr.io/knight914/xiaomi-speaker-ma-amd64:0.1.0` 和 `ghcr.io/knight914/xiaomi-speaker-ma-aarch64:0.1.0`（后者 OCI 平台为 linux/arm64）。不要求用户登录 GHCR。
 4. MA 内创建专用普通用户长期 JWT，填入内网 MA WebSocket 地址与令牌。不能使用 HA 长期令牌、system/service/guest 令牌。服务端身份必须 enabled 且 role 为 user/admin，否则失败关闭。
 5. 人工完成小米扫码确认，手动检查状态，再选择实际发现的小米设备与单独 MA player。遇验证码/二次验证停止，不绕过。不要把真实凭据或二维码贴到 issue/聊天。
