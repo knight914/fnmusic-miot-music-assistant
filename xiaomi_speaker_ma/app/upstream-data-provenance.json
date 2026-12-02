@@ -1,0 +1,12 @@
+{
+  "repository": "https://github.com/songloft-org/songloft-plugin-miot",
+  "revision": "82e6ee863d2f70833ad90d6d2113749fc2fca74d",
+  "files": {
+    "src/data/holidays/2026.json": "59163781124e1d8686b5eea22555d7c8cdb32b6f9771e9f67aa955fa67e57aa6",
+    "src/data/holidays/2027.json": "d04404b456cb489344cd27bc880814b9c343bcdab24d58d223fab85be818a15f",
+    "src/data/holidays/index.ts": "20ad950bf3d319037c3b7eb17c2ca9d18fcc9f45947a4d6205f044102efe2274",
+    "src/data/pinyin-map.ts": "a9faa74d5ce56c92345fb0c1a95691e88e9d15d494175f9498a6d808c3dc46d0",
+    "src/data/traditional-to-simplified-map.ts": "3831c84b74cc5def2ff87f7f8d8c5bdb1c7c5925dc64bcc2be843ca886dccc99",
+    "src/data/tts-commands.json": "600ac07ace00f190a53e6a789cbf9bbcdafb2e3222d7396b1fdd245e8ffc75a2"
+  }
+}
