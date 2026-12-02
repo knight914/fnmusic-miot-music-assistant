@@ -23,7 +23,9 @@ jobs:
           cache-dependency-path: miot-service/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund && npm run build
         working-directory: miot-service
-      - run: node --test --test-concurrency=1 miot-service/tests/ha*.test.mjs miot-service/tests/ma*.test.mjs scripts/verify-ha-addon.test.mjs
+      - run: node --test --test-concurrency=1 tests/ha*.test.mjs tests/ma*.test.mjs
+        working-directory: miot-service
+      - run: node --test scripts/verify-ha-addon.test.mjs
       - run: node scripts/verify-ha-addon.mjs --context-build
       - run: git diff --check && sha256sum -c MANIFEST.sha256
   build:
