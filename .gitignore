@@ -16,3 +16,5 @@ node_modules/
 # src/data is verified upstream build input, NOT runtime user data.
 !miot-service/src/data/
 !miot-service/src/data/**
+# This is reviewed URL/cookie parsing source, not stored browser cookies.
+!xiaomi_speaker_ma/app/src/utils/cookie.ts
