@@ -1,0 +1,23 @@
+{
+  "name": "fnmusic-ext-miot-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Isolated Music Assistant voice-control bridge derived from fnmusic-miot",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node host/ma.mjs",
+    "check": "node --check host/ma.mjs && node --check host/ma-admin.mjs",
+    "test": "node --test tests/ma*.test.mjs"
+  },
+  "devDependencies": {
+    "@songloft/plugin-sdk": "2.18.0",
+    "esbuild": "^0.25.12",
+    "pako": "1.0.11",
+    "typescript": "^5.9.3",
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

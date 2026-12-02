@@ -1,0 +1,14 @@
+import {createWorker} from './ha-worker.mjs';
+import {createController} from './ha-controller.mjs';
+import {createIngress} from './ha-ingress.mjs';
+import {readMAPlayers} from './ha-ma.mjs';
+process.umask(0o077);
+const dataDir=process.env.HA_ADDON_DATA_DIR||'/data/addon';
+const controller=createController({dataDir,worker:createWorker(dataDir),ma:readMAPlayers});
+await controller.init();
+const server=createIngress({controller});
+server.listen(8099,'0.0.0.0');
+let closing=false;
+const close=async()=>{if(closing)return;closing=true;server.close();await controller.close();process.exit(0);};
+process.once('SIGTERM',close);process.once('SIGINT',close);
+console.log('[ha-addon] ingress ready; listening disabled on every startup');

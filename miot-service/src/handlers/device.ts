@@ -327,7 +327,7 @@ export function registerDeviceHandlers(
     try {
       const query = parseQuery(req.query);
       const { account_id, device_id } = query;
-      
+
       if (!account_id || !device_id) {
         return jsonResponse({ success: false, error: 'account_id and device_id are required' });
       }
@@ -335,7 +335,7 @@ export function registerDeviceHandlers(
       // 检查 5 秒物理缓存，防止高频轮询刷爆云端 API
       const cached = getDeviceStatusCache(account_id, device_id);
       const now = Date.now();
-      
+
       if (cached && (now - cached.timestamp) < DEVICE_STATUS_TTL) {
         // 命中缓存，直接返回缓存数据
         let position = cached.position;
@@ -363,7 +363,7 @@ export function registerDeviceHandlers(
       // 缓存过期，穿透到云端查询真实物理状态
       const raw = await getOrFetchDeviceStatus(account_id, device_id, () => minaService.getPlayerStatus(account_id, device_id));
       const info = raw?.data?.info;
-      
+
       let state = 'unknown';
       let position = 0;
       let positionFromDevice = false; // 设备是否真的上报了 play_song_detail.position
@@ -384,7 +384,7 @@ export function registerDeviceHandlers(
           if (parsed.status === 1) state = 'playing';
           else if (parsed.status === 2) state = 'paused';
           else if (parsed.status === 0) state = 'stopped';
-          
+
           // 播放进度（云端返回毫秒，转换为秒）
           if (parsed.play_song_detail) {
             const d = parsed.play_song_detail;

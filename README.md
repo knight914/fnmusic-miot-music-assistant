@@ -2,6 +2,14 @@
 
 把小爱音箱的新对话请求转交给 Music Assistant（MA）搜索和播放。本项目不是 MA、小米、MiAir 或任何音源插件的官方项目，也不提供音乐资源、会员或版权绕过。
 
+## Home Assistant 加载项（0.1.0 实验版）
+
+[一键添加仓库到 Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fknight914%2Fxiaomi-speaker-musicassistant-tutorial) · [安装与配置指南](xiaomi_speaker_ma/DOCS.md)
+
+支持 HAOS/Supervisor 的 **amd64/aarch64**；HA Container/Core 无加载项商店，请走下方独立 Docker 教程。添加仓库后安装 Xiaomi Speaker Music Assistant，手动启动并打开 Web UI。**先确认 MA 手动向目标音箱实际出声，初装和每次重启监听均关闭**，人工扫码和单台映射后再显式开启。
+
+0.1.0 为实验版：双架构镜像构建和空配置容器测试不等于 HAOS Ingress/真实账号/音箱出声端到端验收；不承诺全机型兼容。不需在 HA 宿主手动复制源码，也不要求 GHCR 登录。
+
 ## 思路来源与特别鸣谢
 
 特别感谢以下项目与作者：
