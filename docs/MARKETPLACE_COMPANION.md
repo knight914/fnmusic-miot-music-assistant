@@ -17,7 +17,7 @@
 
 运行 `python3 scripts/package-companion.py <源码目录之外的新目录>`，生成独立的 HACS 源码根目录 `repository/`（包括 `hacs.json`、许可证和单一 integration），及供手动安装的版本化 ZIP 和 `SHA256SUMS`。不要将原桥接／HA 应用仓库作为 HACS Integration 添加。当前没有配套集成公开仓库、下载入口或已验收 Marketplace 安装路径。
 
-- 必须在隔离 Core 中运行 `python scripts/test-companion-core.py <输出目录>/repository`，至少验收错误密钥、创建配置条目、传感器开／关／不可用、重复条目及卸载；随后对计划支持的当前 Core 版本重复验证。候选最低版本为 Core 2026.11.0（首个内置 Marketplace 版本）；本地 Ubuntu 工作流 `.github/workflows/companion-core-smoke.yml` 用 Python 3.14.2 验证 2026.11.0 和 2026.11.3，仅手动触发。当前未在本机或 GitHub Actions 跑通 Core，不代表 Marketplace 安装。
+- 必须在隔离 Core 中运行 `python scripts/test-companion-core.py <输出目录>/repository`，至少验收错误密钥、创建配置条目、传感器开／关／不可用、重复条目及卸载；随后对计划支持的当前 Core 版本重复验证。候选最低版本为 Core 2026.11.0（首个内置 Marketplace 版本）；本地 Ubuntu 工作流 `.github/workflows/companion-core-smoke.yml` 用 Python 3.14.2 验证 2026.11.0 和 2026.11.3，在实验分支推送时触发。[云端测试](https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial/actions/runs/47109284912) 两版均通过隔离 Core 配置、实体状态、卸载及删除测试；未验证 Marketplace 安装。
 - 必须在隔离环境验证本分支桥接与上述包实际联通，然后验证目标 Marketplace/HACS **Integration** 分类的下载、安装、更新和卸载。HACS 包装符合源码目录约定不等于 HACS 已安装，更不等于任何其他 Marketplace 支持。若要加入 HACS 默认列表，另查 [HACS 收录要求](https://www.hacs.xyz/docs/publish/include/)（验证、品牌、正式 Release 等）；发布需要单独授权。
 
 ## Supervisor 路径评估
@@ -28,4 +28,4 @@ Standalone 方案适合已运行独立桥接且能提供共享回环或私网 HT
 
 ## 本地论坛草稿（未发布）
 
-> Xiaomi Speaker MA 的只读配套集成已打成本地 0.1.0 候选包，还不是 Marketplace 安装入口。它只显示独立桥接能否读取已映射目标的 MA 状态，不接管播放、配对或监听，也不能连接当前仅支持 Ingress 的 Supervisor 应用。回环与打包检查已通过；Core 和 Marketplace 安装尚未验收。现有 HA 应用仍按原应用商店教程安装。
+> Xiaomi Speaker MA 的只读配套集成已打成本地 0.1.0 候选包，还不是 Marketplace 安装入口。它只显示独立桥接能否读取已映射目标的 MA 状态，不接管播放、配对或监听，也不能连接当前仅支持 Ingress 的 Supervisor 应用。回环与打包检查已通过；隔离 Core 测试已通过，Marketplace 安装尚未验收。现有 HA 应用仍按原应用商店教程安装。
