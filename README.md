@@ -2,13 +2,33 @@
 
 把小爱音箱的新对话请求转交给 Music Assistant（MA）搜索和播放。本项目不是 MA、小米、MiAir 或任何音源插件的官方项目，也不提供音乐资源、会员或版权绕过。
 
-## Home Assistant 加载项（0.1.0 实验版）
+## 在 Home Assistant 应用商店安装（0.1.0 实验版）
 
-[一键添加仓库到 Home Assistant](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fknight914%2Fxiaomi-speaker-musicassistant-tutorial) · [安装与配置指南](xiaomi_speaker_ma/DOCS.md)
+本教程适用于带 Supervisor 的 Home Assistant OS（**amd64 / aarch64**）。**HA Container 没有 Supervisor，不能从应用商店安装此应用**；请用[独立 Docker 教程](docs/DEPLOYMENT.md)（独立运行桥接，不是在 HA 内安装应用）。
 
-支持 HAOS/Supervisor 的 **amd64/aarch64**；HA Container/Core 无加载项商店，请走下方独立 Docker 教程。添加仓库后安装 Xiaomi Speaker Music Assistant，手动启动并打开 Web UI。**先确认 MA 手动向目标音箱实际出声，初装和每次重启监听均关闭**，人工扫码和单台映射后再显式开启。
+### 添加仓库并安装
 
-0.1.0 为实验版：双架构镜像构建和空配置容器测试不等于 HAOS Ingress/真实账号/音箱出声端到端验收；不承诺全机型兼容。不需在 HA 宿主手动复制源码，也不要求 GHCR 登录。
+1. 在 **Home Assistant** 里打开 **设置 → 应用**（旧称「加载项」）**→ 安装应用 / 应用商店 → 右上角 ⋮ → 仓库**。旧版的商店可能叫「加载项商店」。
+2. 粘贴下面的 **GitHub 仓库根 URL**，点击 **添加**：
+
+   ```text
+   https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial
+   ```
+
+   也可以用官方 [My Home Assistant 一键打开添加仓库](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fknight914%2Fxiaomi-speaker-musicassistant-tutorial)：它只预填地址，你仍需在自己的 HA 里确认添加。
+3. 添加成功后，Supervisor 会自动同步仓库列表。回到商店搜索 **Xiaomi Speaker Music Assistant**，打开详情，点击 **安装**。只有点击安装，Supervisor 才会按 `amd64` 或 `aarch64` 自动拉取对应的公开 GHCR 镜像；不用手动 `docker pull`，也不用登录 GHCR。添加仓库不会自动安装，安装也不会自动启用监听。
+
+**别用 Marketplace 的「从 GitHub 链接添加」。** 如果截图中出现 `holds apps` 或 `Marketplace does not install apps`，说明进错入口；回到上面的 HA **应用商店 → ⋮ → 仓库**。
+
+### 启动和配置
+
+1. 先在 MA 手动向目标单独播放器播放，确认音箱实际出声；只有队列进度不算通过。安装完成后，手动点 **启动 → 打开 Web UI**。
+2. 填写内网 MA WebSocket 地址，以及从 **MA 自己的用户菜单**创建的普通用户长期令牌（不是 HA 令牌）。用你自己的小米账号扫码确认，将一台实际发现的小米音箱映射到一个单独的 MA 播放器。
+3. **首次安装及每次重启后，监听都是关闭的。** 核对单设备映射后，在 Web UI 中显式启用监听并应用。见[配置细节](xiaomi_speaker_ma/DOCS.md)。
+
+**快速排查：** 如果在正确入口仍**添加仓库失败**，确认粘贴的是仓库根 URL、Supervisor 能访问 `github.com`，再看 Supervisor 日志；如果应用**已显示但点安装失败**，看 Supervisor 日志中的安装或镜像拉取错误，检查 Supervisor 到 `ghcr.io` 的网络以及架构是否为 `amd64` / `aarch64`。两种故障不要混在一起排查。
+
+0.1.0 是实验版。双架构镜像构建和空配置容器测试不等于 HAOS 应用商店、Ingress、真实账号或音箱出声的端到端验收；不承诺全机型兼容。
 
 ## 思路来源与特别鸣谢
 
