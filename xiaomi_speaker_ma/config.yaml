@@ -2,7 +2,7 @@ name: Xiaomi Speaker Music Assistant
 version: 0.1.0
 image: ghcr.io/knight914/xiaomi-speaker-ma-{arch}
 slug: xiaomi_speaker_ma
-description: Independent Xiaomi voice bridge with private Ingress setup
+description: Xiaomi voice-song bridge for Music Assistant with private Ingress setup
 url: https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial
 arch:
   - amd64

@@ -33,9 +33,13 @@ for(const line of docker.split('\n').filter(l=>/^COPY\s/i.test(l)&&!/^COPY\s+--f
  for(const input of inputs){insist(!input.startsWith('/')&&!input.split('/').includes('..')&&!/^[a-z]+:\/\//i.test(input),'COPY escapes context');if(!input.includes('*'))insist(fs.existsSync(path.join(context,input)),'COPY source missing: '+input);}
 }
 const config=fs.readFileSync(path.join(context,'config.yaml'),'utf8');
-for(const expected of ['boot: manual','host_network: false','homeassistant_api: false','hassio_api: false','docker_api: false','ingress: true'])insist(config.includes(expected),'unsafe/missing add-on setting: '+expected);
+for(const expected of ['name: Xiaomi Speaker Music Assistant','version: 0.1.0','image: ghcr.io/knight914/xiaomi-speaker-ma-{arch}','slug: xiaomi_speaker_ma','  - amd64','  - aarch64','boot: manual','host_network: false','homeassistant_api: false','hassio_api: false','docker_api: false','ingress: true','ingress_port: 8099','stage: experimental'])insist(config.includes(expected),'unsafe/missing app setting: '+expected);
 insist(!/^\s*(ports|devices|privileged|full_access|host_pid|host_dbus):/m.test(config),'unexpected host privileges');
-console.log('PASS: exact staged sources, trusted resources, licenses, COPY boundaries, no state files, manual isolated add-on.');
+const repository=fs.readFileSync(path.join(root,'repository.yaml'),'utf8');
+for(const expected of ['name: Xiaomi Speaker Music Assistant','url: https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial','maintainer: knight914'])insist(repository.includes(expected),'missing repository metadata: '+expected);
+const installDoc=fs.readFileSync(path.join(root,'docs/HA_APP_STORE_COMPLETE_INSTALL.md'),'utf8');
+for(const expected of ['设置 → 应用 → 安装应用','https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial','Home Assistant Container','CI **不能证明**'])insist(installDoc.includes(expected),'incomplete app-store documentation: '+expected);
+console.log('PASS: exact staged sources, repository/app metadata, install docs, licenses, COPY boundaries, no state files, manual isolated app.');
 if(args.has('--context-build')){
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'ha-addon-context-'));
  try{

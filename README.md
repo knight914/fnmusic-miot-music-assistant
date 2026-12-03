@@ -4,7 +4,9 @@
 
 ## 在 Home Assistant 应用商店安装（0.1.0 实验版）
 
-本教程适用于带 Supervisor 的 Home Assistant OS（**amd64 / aarch64**）。**HA Container 没有 Supervisor，不能从应用商店安装此应用**；请用[独立 Docker 教程](docs/DEPLOYMENT.md)（独立运行桥接，不是在 HA 内安装应用）。
+[![打开 Home Assistant 并预填应用仓库](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fknight914%2Fxiaomi-speaker-musicassistant-tutorial)
+
+本教程适用于带 Supervisor 的 Home Assistant OS（**amd64 / aarch64**）。**HA Container 没有 Supervisor，不能从应用商店安装此应用**；请用[独立 Docker 教程](docs/DEPLOYMENT.md)（独立运行桥接，不是在 HA 内安装应用）。新版 2026.11/2026.12 的逐屏安装、分支验收 URL、配置顺序和故障定位见[完整应用安装指南](docs/HA_APP_STORE_COMPLETE_INSTALL.md)。
 
 ### 添加仓库并安装
 

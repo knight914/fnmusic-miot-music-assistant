@@ -11,7 +11,9 @@ function fixture(fn){const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'ha-context-
  fs.copyFileSync(path.join(root,'scripts/verify-ha-addon.mjs'),path.join(tmp,'scripts/verify-ha-addon.mjs'));
  fs.cpSync(path.join(root,'xiaomi_speaker_ma'),path.join(tmp,'xiaomi_speaker_ma'),{recursive:true});
  fs.cpSync(path.join(tmp,'xiaomi_speaker_ma/app'),path.join(tmp,'miot-service'),{recursive:true});
- for(const f of ['LICENSE','LICENSE.upstream','LICENSE.ws','NOTICE.md'])fs.copyFileSync(path.join(root,f),path.join(tmp,f));
+ for(const f of ['LICENSE','LICENSE.upstream','LICENSE.ws','NOTICE.md','repository.yaml'])fs.copyFileSync(path.join(root,f),path.join(tmp,f));
+ fs.mkdirSync(path.join(tmp,'docs'));
+ fs.copyFileSync(path.join(root,'docs/HA_APP_STORE_COMPLETE_INSTALL.md'),path.join(tmp,'docs/HA_APP_STORE_COMPLETE_INSTALL.md'));
  const run=(args=[])=>spawnSync(process.execPath,[path.join(tmp,'scripts/verify-ha-addon.mjs'),...args],{encoding:'utf8'});
  fn(tmp,run);
 }finally{fs.rmSync(tmp,{recursive:true,force:true});}}
