@@ -59,8 +59,12 @@ async def smoke(package):
                 duplicate = await flow.async_init(DOMAIN, context={'source': 'user'}, data={'origin': origin, 'secret': KEY})
                 assert duplicate['type'] == FlowResultType.ABORT and duplicate['reason'] == 'already_configured'
                 assert await hass.config_entries.async_unload(valid['result'].entry_id)
+                unloaded = hass.states.get(entity.entity_id)
+                assert unloaded is None or unloaded.state == STATE_UNAVAILABLE
+                await hass.config_entries.async_remove(valid['result'].entry_id)
+                await hass.async_block_till_done()
                 assert hass.states.get(entity.entity_id) is None
-                print(f'Home Assistant {version("homeassistant")}: config flow, entity states, duplicate and unload passed')
+                print(f'Home Assistant {version("homeassistant")}: config flow, entity states, duplicate, unload and removal passed')
             finally:
                 await hass.async_stop(force=True)
 
