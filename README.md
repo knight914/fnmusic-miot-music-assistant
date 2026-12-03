@@ -99,3 +99,6 @@
 | Docker Desktop、Windows、macOS、iOS 容器部署 | 未验证，不宣称支持 |
 | MA / MiAir / 音箱型号 / 第三方音源版本 | 不提供通用已测版本承诺；先由部署者在 MA 手动播放实际出声 |
 | 小米扫码与真机端到端 | 需要真人操作，本轮未重新验证，不能从 fixture 推断成功 |
+
+
+> Marketplace 配套集成请使用独立仓库：https://github.com/knight914/xiaomi-speaker-ma-companion；不要把本教程／HA 应用仓库添加为 Integration。
