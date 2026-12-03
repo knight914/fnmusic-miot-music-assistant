@@ -2,7 +2,11 @@
 
 把小爱音箱的新对话请求转交给 Music Assistant（MA）搜索和播放。本项目不是 MA、小米、MiAir 或任何音源插件的官方项目，也不提供音乐资源、会员或版权绕过。
 
-另见 [Marketplace 只读配套集成原型](docs/MARKETPLACE_COMPANION.md)：需要独立桥接，尚未发布，不替代下方 HA 应用。
+## 先选安装路径
+
+- **要试用 HA 应用（add-on）**：看下方应用商店教程，适用于带 Supervisor 的 HAOS。
+- **要独立运行桥接**：看 [Docker 逐步部署教程](docs/DEPLOYMENT.md)。
+- **已有独立测试桥接，只想在 HA 查看诊断状态**：看 [Marketplace 配套集成实验版 · 手动试装指南](docs/MARKETPLACE_COMPANION.md)。它不是 HA 应用或播放器，未上架 Marketplace/HACS，不支持仅有 Supervisor Ingress 的桥接。
 
 ## 在 Home Assistant 应用商店安装（0.1.0 实验版）
 

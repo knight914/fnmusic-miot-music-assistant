@@ -1,5 +1,11 @@
 # 本地发布候选审计
 
+## Marketplace 配套集成手动试装指南
+
+- 新增 README 路径导航和隔离 HA 试装、验证、移除及排错说明；无运行时代码或发布流程变更。
+- 历史 [GitHub Actions 隔离 Core 测试](https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial/actions/runs/47109284912) 已通过 Core 2026.11.0 / 2026.11.3（Python 3.14.2）。下节未执行 Core 的记录指早期本地尝试，不是云端结果。
+- 本次只做文档、链接、打包及清单检查。只读预检缺 Docker，没有部署或连接 HA、MA 或音箱；未重新运行 Core，也未验证 Marketplace/HACS 安装。
+
 ## Marketplace 配套集成原型（本地分支）
 
 - Node 22.23.2：锁定依赖安装、`npm run build`、`npm run check` 通过；`npm test` 69/69 通过（包含开启/关闭配套接口的已构建独立主机）。
