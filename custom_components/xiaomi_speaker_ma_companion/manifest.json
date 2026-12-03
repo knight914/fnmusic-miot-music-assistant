@@ -1,0 +1,13 @@
+{
+    "domain": "xiaomi_speaker_ma_companion",
+    "name": "Xiaomi Speaker MA Companion",
+    "version": "0.1.0",
+    "config_flow": true,
+    "integration_type": "service",
+    "iot_class": "local_polling",
+    "codeowners": [
+        "@knight914"
+    ],
+    "documentation": "https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial",
+    "requirements": []
+}

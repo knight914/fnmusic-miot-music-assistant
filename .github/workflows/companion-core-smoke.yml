@@ -1,0 +1,36 @@
+name: Companion Core smoke (not Marketplace installation)
+on:
+  push:
+    branches: [feat/marketplace-companion]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        core: ['2026.11.0', '2026.11.3']
+    env:
+      CORE_VERSION: ${{ matrix.core }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14.2'
+      - name: Install exact Core with verified HTTPS
+        run: |
+          python -m venv "$RUNNER_TEMP/companion-venv"
+          echo "$RUNNER_TEMP/companion-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/companion-venv/bin/python" -m pip --isolated install --index-url https://pypi.org/simple "homeassistant==$CORE_VERSION"
+      - name: Package, check dependencies, and run loopback-only smoke
+        run: |
+          python -m pip check
+          python -m unittest discover -s tests -v
+          python scripts/package-companion.py "$RUNNER_TEMP/companion-package"
+          (cd "$RUNNER_TEMP/companion-package" && sha256sum -c SHA256SUMS)
+          timeout 120s python scripts/test-companion-core.py "$RUNNER_TEMP/companion-package/repository"

@@ -1,0 +1,21 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Connect to the standalone bridge",
+                "data": {
+                    "origin": "Bridge origin",
+                    "secret": "Read-only companion key"
+                }
+            }
+        },
+        "error": {
+            "invalid_origin": "Use an HTTPS origin or HTTP on 127.0.0.1.",
+            "invalid_auth": "Invalid companion key.",
+            "cannot_connect": "Could not read the companion API."
+        },
+        "abort": {
+            "already_configured": "This bridge is already configured."
+        }
+    }
+}

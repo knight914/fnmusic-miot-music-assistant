@@ -1,5 +1,15 @@
 # 本地发布候选审计
 
+## Marketplace 配套集成原型（本地分支）
+
+- Node 22.23.2：锁定依赖安装、`npm run build`、`npm run check` 通过；`npm test` 69/69 通过（包含开启/关闭配套接口的已构建独立主机）。
+- Python 3.12.15 / aiohttp 3.14.5：`compileall`、基于回环 HTTP 的客户端合同测试 5/5 通过。并未加载真实 Home Assistant 运行时。
+- 只用了合成凭据、临时数据、回环测试。Preflight 为 1 项失败（缺 Docker）、3 项人工警告；未验证 Docker 镜像、Supervisor/Marketplace 安装、私网 HTTPS 部署或实际音箱出声。
+- 新接口默认关闭，仅独立桥接可显式启用；无配对、播放控制和配置写入。原应用的 Ingress、Dockerfile、镜像配方和发布流程未改动。
+- 0.1.0 候选包：独立 HACS 源码布局及手动 ZIP 通过本地结构、可复现性与校验和检查；Supervisor 隔离回归 29/29。Core 2025.1.4 的 `fnv-hash-fast==1.0.2` 无兼容 Alpine/aarch64 wheel，源码下载遇代理 TLS 握手超时；Core smoke 未执行到配置流。未验证任何 Marketplace 安装。
+
+- Marketplace 版本门槛更新为 Core 2026.11.0 / 2026.11.3、Python 3.14.2；2026.11 的 `fnv-hash-fast==2.0.3` 已有 cp314 musllinux/aarch64 wheel，但本机 Python 3.14 APK 下载超时，glibc 镜像清单探测也超时。仅本地 lint 了 Ubuntu 手动工作流；未触发 Actions，未执行实际 Core 或 Marketplace 测试。
+
 ## 通用 AI 部署与接管策略（2026-11-30）
 
 - 远端已核实为 `knight914/xiaomi-speaker-musicassistant-tutorial`，默认 main；安全保留工作区后基于 origin/main 新建 `feat/portable-ai-deploy-20261130`。按最新同仓库整合授权，经单个 PR 正常合并，不直接 push main、不 force；最终状态和 SHA 以 PR 记录为准。

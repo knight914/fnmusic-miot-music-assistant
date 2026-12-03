@@ -5,6 +5,7 @@ import path from 'node:path';
 import http from 'node:http';
 import {timingSafeEqual} from 'node:crypto';
 import {pathToFileURL,fileURLToPath} from 'node:url';
+import {createCompanion} from './ma-companion.mjs';
 import {createStorage} from './storage.mjs';
 import {installHostFetch} from './fetch.mjs';
 import {installSongloft} from './songloft.mjs';
@@ -15,6 +16,7 @@ export async function startMAHost(env = process.env) {
   if (!/^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(host)) throw Error('private_bind_required');
   const token=env.MIOT_TOKEN || '';
   if(token.length<32) throw Error('independent_host_token_required');
+  const companion = createCompanion(env.MIOT_COMPANION_SECRET, token);
   if(!env.MIOT_DATA_DIR || !path.isAbsolute(env.MIOT_DATA_DIR)) throw Error('independent_data_dir_required');
   fs.mkdirSync(env.MIOT_DATA_DIR,{recursive:true,mode:0o700});
   const log={info:m=>console.log(`[ma-host] ${m}`),warn:m=>console.warn(safeMAWarning(m)),error:()=>console.error('[ma-host] operation_error')};
@@ -33,6 +35,7 @@ export async function startMAHost(env = process.env) {
   const auth=req=>{const value=String(req.headers.authorization||'');const expected=`Bearer ${token}`;return Buffer.byteLength(value)===Buffer.byteLength(expected)&&timingSafeEqual(Buffer.from(value),Buffer.from(expected));};
   const server=http.createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store');
+    if (await companion(req, res, () => globalThis.onHTTPRequest({method:'GET',path:'/ma/status',headers:{},query:'',body:'',remoteAddr:''}))) return;
     if(!auth(req)){res.writeHead(401);res.end('unauthorized');return;}
     try{
       const u=new URL(req.url,'http://localhost');
