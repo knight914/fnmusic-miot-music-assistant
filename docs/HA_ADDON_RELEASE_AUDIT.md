@@ -27,6 +27,10 @@
 
 匿名请求本仓库完整新链接返回 HTTP 200，页面标题为 Add repository，描述明确为预填仓库地址；旧入口零命中、`git diff --check` 和完整 SHA256 清单校验通过。仅改文档与审计清单，不改代码、版本、镜像、工作流或现网；未执行 HAOS 添加仓库/安装端到端验证。
 
+## 应用商店安装教程维护（2026-12-03）
+
+统一首页、应用 README 和应用 DOCS 的安装入口：先在 HA 应用商店添加仓库根 URL（不是 Marketplace），再搜索应用并点击安装。依据[官方应用仓库文档](https://developers.home-assistant.io/docs/apps/repository/)核对菜单路径及仓库同步后应用显示行为，并核对 My Home Assistant 入口仅预填地址、仍需确认。安装按 `config.yaml` 使用现有架构镜像；未修改镜像、代码或版本，未在任何 HA 上添加仓库或安装。
+
 ## 不作出的声明
 
 没有 HAOS/Supervisor 真机/VM 端到端验证，没有真实 Ingress HTTP/HTTPS iframe、MA 普通用户版本联机、小米扫码或音箱出声验收。CI 是隔离容器和合成协议测试，不是生产安装成功。0.1.0 明确 experimental。Node 22 Alpine 浮动基础 tag，锁 npm 依赖但不宣称逐字节可复现镜像。后续版本发布前应锁基础 digest 并在独立 HAOS 验收；任何生产安装仍需另行授权。

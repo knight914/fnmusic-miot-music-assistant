@@ -1,15 +1,21 @@
-# 实验性 Home Assistant 加载项 0.1.0
+# Home Assistant 应用：Xiaomi Speaker Music Assistant 0.1.0（实验版）
 
-支持 Home Assistant OS（或仍有 Supervisor 的受支持环境）的 amd64/aarch64。Home Assistant Container/Core 没有加载项商店，不能使用本安装入口；请使用仓库原有独立 Docker 教程。本项目不是 MA 本体或音源插件。
+适用于带 Supervisor 的 Home Assistant OS（`amd64` / `aarch64`）。Home Assistant Container 没有 Supervisor，不能用应用商店安装；请用[独立 Docker 教程](https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial/blob/main/docs/DEPLOYMENT.md)。本项目不是 MA 本体或音源插件。
 
-## 安装
+## 添加仓库并安装
 
-1. 先在 MA 界面手动向目标单独播放器播放，由真人确认音箱实际出声。队列进度不算通过。MiAir 仅在目标音箱需要该接入方式时自行按其可信项目文档配置，本加载项不安装它，不保证全部机型。
-2. [将仓库添加到 Home Assistant](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fknight914%2Fxiaomi-speaker-musicassistant-tutorial)，或在设置 → 加载项 → 加载项商店 → 右上角仓库粘贴 `https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial`。
-3. 刷新商店，选择 Xiaomi Speaker Music Assistant 0.1.0，安装后手动启动，打开 Web UI。镜像分别为 `ghcr.io/knight914/xiaomi-speaker-ma-amd64:0.1.0` 和 `ghcr.io/knight914/xiaomi-speaker-ma-aarch64:0.1.0`（后者 OCI 平台为 linux/arm64）。不要求用户登录 GHCR。
-4. MA 内创建专用普通用户长期 JWT，填入内网 MA WebSocket 地址与令牌。不能使用 HA 长期令牌、system/service/guest 令牌。服务端身份必须 enabled 且 role 为 user/admin，否则失败关闭。
-5. 人工完成小米扫码确认，手动检查状态，再选择实际发现的小米设备与单独 MA player。遇验证码/二次验证停止，不绕过。不要把真实凭据或二维码贴到 issue/聊天。
-6. 初装和每次重启均关闭监听。确认单台映射后，显式勾选并应用才开启监听/语音。之后可测试指令，真实播放须由安装者自行授权确认。
+1. 在 HA 打开 **设置 → 应用**（旧称「加载项」）**→ 安装应用 / 应用商店 → 右上角 ⋮ → 仓库**。旧版的商店可能叫「加载项商店」。粘贴仓库根 URL `https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial`，点击 **添加**。
+2. 也可用官方 [My Home Assistant 一键打开添加仓库](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fknight914%2Fxiaomi-speaker-musicassistant-tutorial) 代替上一步：链接只预填地址，仍需在自己的 HA 里确认添加。**不是 Marketplace 的「从 GitHub 链接添加」**；若截图出现 `holds apps` 或 `Marketplace does not install apps`，请回到上一步的 HA 应用商店入口。
+3. 添加成功后，Supervisor 会自动同步仓库列表。回到商店搜索 **Xiaomi Speaker Music Assistant**，打开详情并点击 **安装**，Supervisor 才会按架构自动拉取对应的公开 GHCR 镜像；不用手动 `docker pull`，也不用登录 GHCR。添加仓库不会自动安装，安装也不会自动启用监听。
+
+**排错：** 正确入口添加仓库失败，先核对根 URL 和 Supervisor 到 `github.com` 的网络；应用已显示但点击安装失败，检查 Supervisor 到 `ghcr.io` 的网络和设备架构。两种情况分别查看 Supervisor 日志里的仓库同步或安装错误。
+
+## 启动和配置
+
+1. 先在 MA 手动向目标单独播放器播放，确认音箱实际出声；只有队列进度不算通过。MiAir 仅在目标音箱需要该接入方式时自行按其可信项目文档配置，本应用不安装它。安装完成后，手动点 **启动 → 打开 Web UI**。
+2. 填写内网 MA WebSocket 地址和从 MA 自己的用户菜单创建的普通用户长期令牌（JWT）。不能使用 HA 长期令牌、system/service/guest 令牌。服务端身份必须 `enabled` 且角色为 `user` 或 `admin`，否则不会启动监听。
+3. 用你自己的小米账号扫码并确认，在 Web UI 检查状态，把一台实际发现的小米音箱映射到一个单独的 MA 播放器。遇验证码或二次验证不要绕过；不要公开凭据或二维码。
+4. **首次安装和每次重启后，监听都是关闭的。** 核对单台映射后，显式勾选监听并应用，才会开启监听和语音；之后可由安装者自行测试。
 
 ## 隔离与安全
 
