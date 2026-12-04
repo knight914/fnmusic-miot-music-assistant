@@ -36,6 +36,35 @@ export function createController({dataDir,worker,ma,write=atomicPrivate,now=Date
     settings=empty();players=[];devices=[];
     await worker.clear();persist();return {success:true};
    }
+   if(route==='/api/password'){
+    await stop();
+    if(typeof body.username!=='string'||!body.username.trim()||body.username.length>254||typeof body.password!=='string'||!body.password||body.password.length>1024)throw Error('invalid_credentials');
+    await worker.start(settings);
+    const r=await worker.call('/auth/login',{account_id:body.username.trim(),username:body.username.trim(),password:body.password});
+    // Allowlist only: never relay upstream messages, tokens or verification URLs.
+    if(!r.success||!['success','need_captcha','need_verify','failed'].includes(r.state))throw Error('xiaomi_auth_failed');
+    if(r.state==='need_captcha'){
+     qr={account:body.username.trim(),state:'need_captcha',expires:now()+180000};
+     const image=r.captcha_url;
+     if(typeof image!=='string'||image.length>524288||!/^[A-Za-z0-9+/=]+$/.test(image)){
+      await stop();return {state:'captcha_unavailable'};
+     }
+     return {state:'need_captcha',captcha_image:'data:image/jpeg;base64,'+image};
+    }
+    if(r.state!=='success')await stop();
+    return {state:r.state};
+   }
+   if(route==='/api/captcha'){
+    if(settings.enabled||!worker.running()||!qr||qr.state!=='need_captcha'||now()>=qr.expires)throw Error('password_session_expired');
+    if(typeof body.captcha!=='string'||!body.captcha.trim()||body.captcha.length>32)throw Error('invalid_captcha');
+    const r=await worker.call('/auth/captcha',{account_id:qr.account,captcha:body.captcha.trim()});
+    if(!r.success||!['success','need_captcha','need_verify','failed'].includes(r.state))throw Error('xiaomi_auth_failed');
+    if(r.state==='need_captcha'){
+     if(typeof r.captcha_url==='string'&&r.captcha_url.length<=524288&&/^[A-Za-z0-9+/=]+$/.test(r.captcha_url))return {state:'need_captcha',captcha_image:'data:image/jpeg;base64,'+r.captcha_url};
+     await stop();return {state:'captcha_unavailable'};
+    }
+    qr=null;if(r.state!=='success')await stop();return {state:r.state};
+   }
    await stop();
    if(route==='/api/ma'){
     await ma(body.url,body.token);settings={...settings,url:body.url,token:body.token,mapping:null};players=[];persist();

@@ -73,7 +73,6 @@ export class AuthService {
     if (result.state === LoginState.NEED_CAPTCHA) {
       session.state = 'need_captcha';
       session.captchaUrl = result.captchaImage || '';
-      console.log(`[miot-auth] service.login → need_captcha b64Len=${(result.captchaImage || '').length} err=${result.error || '-'}`);
       return {
         state: 'need_captcha',
         message: result.error ? `需要图形验证码（${result.error}）` : '需要图形验证码',
@@ -84,7 +83,6 @@ export class AuthService {
     if (result.state === LoginState.NEED_VERIFY) {
       session.state = 'need_verify';
       session.notificationUrl = result.verifyUrl || '';
-      console.log(`[miot-auth] service.login → need_verify url=${result.verifyUrl || '-'}`);
       return {
         state: 'need_verify',
         message: '需要短信/邮箱验证码',
@@ -102,7 +100,7 @@ export class AuthService {
       // 保存密码、登录方式和 passToken（passToken 用于后续 serviceToken 续期）
       const passToken = auth.getCookieJar().getValue('passToken');
       const updates: Record<string, any> = {
-        password,
+        password: '', // Never persist the submitted password; renew with passToken only.
         login_method: 'password',
       };
       if (passToken) {
@@ -127,7 +125,6 @@ export class AuthService {
     session.state = 'failed';
     session.errorMessage = result.error || '未知错误';
     this.sessionManager.deleteSession(accountId);
-    console.log(`[miot-auth] service.login → failed err=${result.error || '未知错误'}`);
     return { state: 'failed', message: result.error || '登录失败' };
   }
 
@@ -763,7 +760,7 @@ export class AuthService {
       await this.setupMinaClient(accountId, result.tokenInfo);
 
       // 保存登录方式和 passToken
-      const updates: Record<string, any> = { login_method: 'password' };
+      const updates: Record<string, any> = { login_method: 'password', password: '' };
       if (session.auth) {
         const passToken = session.auth.getCookieJar().getValue('passToken');
         if (passToken) {
@@ -786,7 +783,6 @@ export class AuthService {
 
     if (result.state === LoginState.NEED_CAPTCHA) {
       session.state = 'need_captcha';
-      console.log(`[miot-auth] handleAuthResult → need_captcha b64Len=${(result.captchaImage || '').length} err=${result.error || '-'}`);
       return {
         state: 'need_captcha',
         message: result.error ? `需要图形验证码（${result.error}）` : '需要图形验证码',

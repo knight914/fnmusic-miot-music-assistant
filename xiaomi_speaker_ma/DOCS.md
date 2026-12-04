@@ -1,4 +1,4 @@
-# Home Assistant 应用：Xiaomi Speaker Music Assistant 0.1.0（实验版）
+# Home Assistant 应用：Xiaomi Speaker Music Assistant 0.1.1（实验版）
 
 适用于带 Supervisor 的 Home Assistant OS（`amd64` / `aarch64`）。Home Assistant Container 没有 Supervisor，不能用应用商店安装；请用[独立 Docker 教程](https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial/blob/main/docs/DEPLOYMENT.md)。本项目不是 MA 本体或音源插件。
 
@@ -27,6 +27,12 @@
 
 发布流程对两种原生架构执行锁依赖构建、隔离测试、真实 Docker build 和空配置容器启动/重启测试；无网络的 smoke 检查监听关闭、目录权限、来源拒绝，不使用真实账号或播放 mock。
 
-**这些不是 HAOS/Supervisor 端到端验收，也不是小米真实扫码、MA 全版本兼容或音箱出声证明。** 0.1.0 是实验版；真实 Ingress iframe、HTTP/HTTPS、会话过期、真实 MA 普通用户协议及设备都需要安装者在独立测试环境验收。没有获准操作任何现网服务。
+**这些不是 HAOS/Supervisor 端到端验收，也不是小米真实扫码、MA 全版本兼容或音箱出声证明。** 0.1.1 是实验版；真实 Ingress iframe、HTTP/HTTPS、会话过期、真实 MA 普通用户协议及设备都需要安装者在独立测试环境验收。没有获准操作任何现网服务。
 
 维护者：根目录 `node scripts/stage-ha-addon.mjs` 后 `node scripts/verify-ha-addon.mjs --context-build`，提交 app 白名单源和许可证，禁止提交 node_modules、bundle、凭据/用户状态。Actions 只在 PR 验证或人工 workflow_dispatch 触发；仅显式 publish 输入会上传镜像。原 MIT/Apache-2.0/ws 许可见随包 LICENSE、LICENSE.upstream、LICENSE.ws、NOTICE.md。
+
+## 0.1.1：账号密码与原生扫码并存
+
+在 Web UI 的「小米登录」可选择账号密码或原生扫码；密码登录仅在受信任的 HTTPS HA 页面启用，提交后清空输入且不保存明文密码。支持同一会话内的图形验证码（3 分钟有效）；短信、邮箱和风险验证未提供完整交互，遇到此类要求会明确显示未登录成功并停止认证 worker，请改用原生扫码在小米官方界面完成确认。不自动重试、不绕过风控。登录成功仍保持监听关闭，读取真实设备并核对单设备映射后才手动启用。
+
+已有 0.1.0 用户需在 HA 应用商店刷新/检查更新、确认应用版本 0.1.1 后更新并重新打开 Web UI；仅添加仓库不自动更新运行中的应用。旧镜像标签 0.1.0 不会被覆盖。升级不等于真机验收；请先确认 MA 单独播放器真实出声，不要在聊天提交凭据。详情见[密码登录支持与安全限制](https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial/blob/main/docs/HA_PASSWORD_LOGIN.md)。

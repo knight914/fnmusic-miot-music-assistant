@@ -2,7 +2,7 @@
 
 把小爱音箱的新对话请求转交给 Music Assistant（MA）搜索和播放。本项目不是 MA、小米、MiAir 或任何音源插件的官方项目，也不提供音乐资源、会员或版权绕过。
 
-## 在 Home Assistant 应用商店安装（0.1.0 实验版）
+## 在 Home Assistant 应用商店安装（0.1.1 实验版）
 
 [![打开 Home Assistant 并预填应用仓库](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fknight914%2Fxiaomi-speaker-musicassistant-tutorial)
 
@@ -30,7 +30,7 @@
 
 **快速排查：** 如果在正确入口仍**添加仓库失败**，确认粘贴的是仓库根 URL、Supervisor 能访问 `github.com`，再看 Supervisor 日志；如果应用**已显示但点安装失败**，看 Supervisor 日志中的安装或镜像拉取错误，检查 Supervisor 到 `ghcr.io` 的网络以及架构是否为 `amd64` / `aarch64`。两种故障不要混在一起排查。
 
-0.1.0 是实验版。双架构镜像构建和空配置容器测试不等于 HAOS 应用商店、Ingress、真实账号或音箱出声的端到端验收；不承诺全机型兼容。
+0.1.1 是实验版。双架构镜像构建和空配置容器测试不等于 HAOS 应用商店、Ingress、真实账号或音箱出声的端到端验收；不承诺全机型兼容。
 
 ## 思路来源与特别鸣谢
 
@@ -95,3 +95,9 @@
 | Docker Desktop、Windows、macOS、iOS 容器部署 | 未验证，不宣称支持 |
 | MA / MiAir / 音箱型号 / 第三方音源版本 | 不提供通用已测版本承诺；先由部署者在 MA 手动播放实际出声 |
 | 小米扫码与真机端到端 | 需要真人操作，本轮未重新验证，不能从 fixture 推断成功 |
+
+## 0.1.1：账号密码与原生扫码并存
+
+在 Web UI 的「小米登录」可选择账号密码或原生扫码；密码登录仅在受信任的 HTTPS HA 页面启用，提交后清空输入且不保存明文密码。支持同一会话内的图形验证码（3 分钟有效）；短信、邮箱和风险验证未提供完整交互，遇到此类要求会明确显示未登录成功并停止认证 worker，请改用原生扫码在小米官方界面完成确认。不自动重试、不绕过风控。登录成功仍保持监听关闭，读取真实设备并核对单设备映射后才手动启用。
+
+已有 0.1.0 用户需在 HA 应用商店刷新/检查更新、确认应用版本 0.1.1 后更新并重新打开 Web UI；仅添加仓库不自动更新运行中的应用。旧镜像标签 0.1.0 不会被覆盖。升级不等于真机验收；请先确认 MA 单独播放器真实出声，不要在聊天提交凭据。详情见[密码登录支持与安全限制](https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial/blob/main/docs/HA_PASSWORD_LOGIN.md)。

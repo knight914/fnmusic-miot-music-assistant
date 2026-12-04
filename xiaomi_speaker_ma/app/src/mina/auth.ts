@@ -72,7 +72,7 @@ export class MinaAuth {
    */
   async login(username: string, password: string): Promise<AuthLoginResult> {
     this.username = username;
-    this.password = password;
+    this.password = md5(password).toUpperCase(); // Memory-only challenge credential, never plaintext.
     return this.loginService(MINA_SID);
   }
 
@@ -257,7 +257,7 @@ export class MinaAuth {
     const loginUrl = `${ACCOUNT_BASE_URL}/pass/serviceLoginAuth2?_json=true`;
 
     // 计算密码 MD5（大写）
-    const passwordHash = md5(this.password).toUpperCase();
+    const passwordHash = this.password;
 
     // 构建表单数据
     const formParams: Record<string, string> = {
@@ -306,7 +306,6 @@ export class MinaAuth {
       return { state: LoginState.FAILED, error: `parse response failed: ${jsonStr.slice(0, 200)}` };
     }
 
-    console.log(`[miot-auth] step2 response keys=${Object.keys(result).join(',')} code=${result['code']} desc=${result['description']} hasLocation=${!!result['location']} hasCaptchaUrl=${!!result['captchaUrl']} hasNotification=${!!result['notificationUrl']}`);
 
     // 检查是否需要二次验证（短信/邮箱）
     if (result['notificationUrl']) {
@@ -336,7 +335,6 @@ export class MinaAuth {
       if (!captchaUrl.startsWith('http')) {
         captchaUrl = ACCOUNT_BASE_URL + captchaUrl;
       }
-      console.log(`[miot-auth] need captcha, fetching image url=${captchaUrl}`);
       try {
         const captchaResult = await this.getCaptchaImage(captchaUrl);
         console.log(`[miot-auth] captcha fetched b64Len=${(captchaResult.imageBase64 || '').length} ick=${captchaResult.ick ? 'yes' : 'no'}`);
@@ -347,7 +345,6 @@ export class MinaAuth {
       } catch (e: any) {
         // getCaptchaImage 失败不能让整个登录抛异常（否则前端既看不到验证码面板
         // 又收到一条错误），降级为 need_captcha + 空图片：前端会提示"见插件日志"。
-        console.warn(`[miot-auth] getCaptchaImage failed: ${e.message || e}`);
         return {
           state: LoginState.NEED_CAPTCHA,
           captchaImage: '',

@@ -43,3 +43,11 @@
 - 本地离线检查此前为 npm run check/build/npm test：56 tests 全部通过；本轮未改代码，未重新构建 Docker。
 - 未调用设备、播放、认证或部署命令；本轮仅修改 README、docs/DEPLOYMENT.md、MANIFEST.sha256、本文档。
 - 许可证与上游归属按 NOTICE.md、LICENSE.upstream 保留。
+
+## HA 密码登录候选 0.1.1（2026-12）
+
+- 基于已检查的 feat/ha-app-complete-install-202612（7803bf4）在独立工作树开发；远端 main 当时为 7ec7fc7，后续整合必须先重新获取远端并无覆盖推进。
+- 新增 HTTPS UI 密码/图形验证码，保留扫码；短信/邮箱/风险验证明确停止且未登录成功，未接入不完整的 ticket 流程。不返回通知 URL、上游错误或 Token。
+- AuthService 直接及验证码成功均不保存密码，MinaAuth 内存只持有协议挑战哈希；worker 禁用上游 console。未读取任何用户凭据或执行真实小米登录。
+- 本地 Node 22：完整 HA/MA 隔离测试 106/106，加 UI 行为测试 1/1；构建验证器测试 6/6；全新复制上下文 npm ci/build/host 语法通过，非 Docker 验证。首次服务测试的 pako 外置、缺失 crypto shim 两项测试初始化问题已修复并重测通过。
+- 本机 Docker 缺失，preflight 为诊断失败；无本机镜像/HAOS/真实账号/出声验收。镜像构建结果以 GitHub Actions 为准，0.1.1 不覆盖 0.1.0。

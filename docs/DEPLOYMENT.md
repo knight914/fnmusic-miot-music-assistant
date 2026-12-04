@@ -400,3 +400,7 @@ MiAir 如需先释放旧连接再接管，可选 `stop_idle_play`，**仅将 map
 helper 初始化和 Docker 默认均为 `none`。需要启用时，在主服务已停止且已确认单台 mapping 的情况下，由用户在本机编辑 `/srv/fnmusic-miot-ma/ma.env`，将唯一的 `MA_TAKEOVER_MODE=none` 改为 `MA_TAKEOVER_MODE=stop_idle_play`，不要输出整个环境文件；随后按第 4 步 rm + run 重建桥接容器，不能只 restart。不要改 MA/MiAir 配置，不重启音箱，不对组设备试播。回退同样停服务、改回 `none`、重建并重新核对。未知模式启动即拒绝。
 
 回归测试入口：`node --test docs/helpers/setup.test.mjs scripts/preflight.test.mjs`；核心测试在 `miot-service` 执行 `npm test`。这些测试使用合成状态/隔离本机服务，不构成 fresh Docker 或真实认证/播放证明。支持范围见 [首页支持矩阵](../README.md#接管策略与支持矩阵)。
+
+## HA 应用 0.1.1 的可选密码登录
+
+本页独立 Docker/临时 HTTPS 辅助工具的人工扫码步骤保持不变；新增密码入口仅指 HA 应用的 Ingress Web UI，不意味着独立工具新增密码功能。HA 用户见[完整应用指南](HA_APP_STORE_COMPLETE_INSTALL.md)及[密码登录限制](HA_PASSWORD_LOGIN.md)：HTTPS 下支持一次性密码及图形验证码，不保存明文；短信/邮箱/风险验证明确未成功，改用原生扫码。任何方式登录成功都不自动开启监听或播放。

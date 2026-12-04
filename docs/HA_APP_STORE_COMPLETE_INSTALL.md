@@ -60,3 +60,9 @@ https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial#feat/ha-app-
 CI 会执行锁依赖构建、服务单元/隔离测试、应用目录和配置检查、双架构原生 Docker build，以及无账号、无网络、无播放的空配置容器 smoke。CI 成功只证明这些自动化检查通过。
 
 CI **不能证明**：真实 HAOS/Supervisor 商店安装、真实 Ingress HTTP/HTTPS iframe、真实小米扫码、真实 MA 版本兼容、特定音箱/播放器出声或重启后的完整端到端行为。以上必须在隔离的 HAOS 测试机和授权的测试账号/硬件上另行验收。
+
+## 0.1.1：账号密码与原生扫码并存
+
+在 Web UI 的「小米登录」可选择账号密码或原生扫码；密码登录仅在受信任的 HTTPS HA 页面启用，提交后清空输入且不保存明文密码。支持同一会话内的图形验证码（3 分钟有效）；短信、邮箱和风险验证未提供完整交互，遇到此类要求会明确显示未登录成功并停止认证 worker，请改用原生扫码在小米官方界面完成确认。不自动重试、不绕过风控。登录成功仍保持监听关闭，读取真实设备并核对单设备映射后才手动启用。
+
+已有 0.1.0 用户需在 HA 应用商店刷新/检查更新、确认应用版本 0.1.1 后更新并重新打开 Web UI；仅添加仓库不自动更新运行中的应用。旧镜像标签 0.1.0 不会被覆盖。升级不等于真机验收；请先确认 MA 单独播放器真实出声，不要在聊天提交凭据。详情见[密码登录支持与安全限制](https://github.com/knight914/xiaomi-speaker-musicassistant-tutorial/blob/main/docs/HA_PASSWORD_LOGIN.md)。
